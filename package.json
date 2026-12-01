@@ -1,0 +1,17 @@
+{
+  "name": "marketsphere",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MarketSphere — Multi-Vendor Commerce, Inventory & Order Platform",
+  "scripts": {
+    "dev:api": "npm --prefix apps/api run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "build:api": "npm --prefix apps/api run build",
+    "build:web": "npm --prefix apps/web run build",
+    "test:api": "npm --prefix apps/api test",
+    "test:web": "npm --prefix apps/web test",
+    "test:python": "cd apps/python-service && pytest",
+    "lint:api": "npm --prefix apps/api run lint",
+    "lint:web": "npm --prefix apps/web run lint"
+  }
+}
