@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MarketSphere — Multi-Vendor Commerce, Inventory & Order Platform
 
 MarketSphere is a full-stack, modular multi-vendor marketplace implementing all **15 mandatory assessments** for Project 04.
@@ -52,3 +53,6 @@ npm run test:python
 git remote add origin https://github.com/<your-username>/marketsphere.git
 git push -u origin main
 ```
+=======
+# Marketsphare
+>>>>>>> 666e08bf7508a92afe49badb08dc7e5840ea6e8b

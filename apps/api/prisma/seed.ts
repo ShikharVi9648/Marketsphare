@@ -1,10 +1,5 @@
-import path from 'path';
-import dotenv from 'dotenv';
 import { PrismaClient, UserRole, SellerStatus, DiscountType } from '@prisma/client';
 import bcrypt from 'bcryptjs';
-
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
-dotenv.config();
 
 const prisma = new PrismaClient();
 
