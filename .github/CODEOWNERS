@@ -1,0 +1,6 @@
+# MarketSphere Code Owners (Assessment 10)
+* @marketsphere-maintainers
+/apps/api/prisma/ @marketsphere-db-reviewers
+/apps/api/src/modules/inventory/ @marketsphere-backend-leads
+/apps/api/src/modules/payments/ @marketsphere-security-leads
+/.github/ @marketsphere-devops

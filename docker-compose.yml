@@ -1,0 +1,85 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-marketsphere}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-marketsphere_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-marketsphere}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-marketsphere} -d ${POSTGRES_DB:-marketsphere}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    networks:
+      - backend_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  python-service:
+    build: ./apps/python-service
+    environment:
+      PORT: 8000
+    networks:
+      - backend_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  api:
+    build: ./apps/api
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      API_PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-marketsphere}:${POSTGRES_PASSWORD:-marketsphere_dev_pass}@postgres:5432/${POSTGRES_DB:-marketsphere}?schema=public
+      REDIS_URL: redis://redis:6379
+      PYTHON_SERVICE_URL: http://python-service:8000
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-change-in-production-32chars}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-refresh-secret-change-in-production-32chars}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      python-service:
+        condition: service_healthy
+    networks:
+      - backend_net
+      - frontend_net
+
+  web:
+    build: ./apps/web
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api/v1}
+    depends_on:
+      - api
+    networks:
+      - frontend_net
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  backend_net:
+    internal: true
+  frontend_net:

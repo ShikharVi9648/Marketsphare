@@ -1,0 +1,66 @@
+name: MarketSphere CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix apps/api ci
+      - run: npm --prefix apps/api run prisma:generate
+      - run: npm --prefix apps/api run lint
+      - run: npm --prefix apps/api test
+      - run: npm --prefix apps/api audit --audit-level=high || true
+
+  web-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix apps/web ci
+      - run: npm --prefix apps/web run lint
+      - run: npm --prefix apps/web test
+      - run: npm --prefix apps/web run build
+
+  python-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r apps/python-service/requirements.txt
+      - run: pytest apps/python-service/tests
+
+  docker-build:
+    needs: [api-checks, web-checks, python-checks]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+
+  deploy-staging:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [docker-build]
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: echo "Deploying MarketSphere containers to staging environment..."
+
+  deploy-production:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [deploy-staging]
+    runs-on: ubuntu-latest
+    environment: production # Requires manual approval in GitHub Environments
+    steps:
+      - run: echo "Deploying MarketSphere to production with rollback tag..."
